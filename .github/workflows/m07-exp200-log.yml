@@ -38,3 +38,11 @@ jobs:
           org_size=$(jq -r '.size // "none"' /tmp/m07-exp201-org.json 2>/dev/null || echo nonjson)
           org_code=$(jq -r '.error_code // "none"' /tmp/m07-exp201-org.json 2>/dev/null || echo nonjson)
           echo "M07_EXP201 org_logs_status=$org_status size=$org_size error_code=$org_code"
+          for item in own:m07-extends-private original_private:m07-extends-private-renamed; do
+            label=${item%%:*}
+            repo=${item#*:}
+            status=$(curl -sS -o "/tmp/m07-exp204-${label}.json" -w '%{http_code}' -H "Authorization: Bearer $ci_token" -H 'Mergify-Version: 2026-12-14.37' "https://api.mergify.com/v1/repos/oveyis-mergify-org-c/${repo}/logs/aggregate")
+            total=$(jq -r '.total // "none"' "/tmp/m07-exp204-${label}.json" 2>/dev/null || echo nonjson)
+            code=$(jq -r '.error_code // "none"' "/tmp/m07-exp204-${label}.json" 2>/dev/null || echo nonjson)
+            echo "M07_EXP204 ${label}_aggregate_status=$status total=$total error_code=$code"
+          done
