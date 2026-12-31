@@ -34,3 +34,7 @@ jobs:
             code=$(jq -r '.error_code // "none"' "/tmp/m07-exp200-${label}.json" 2>/dev/null || echo nonjson)
             echo "M07_EXP200 ${label}_status=$status size=$size error_code=$code"
           done
+          org_status=$(curl -sS -o /tmp/m07-exp201-org.json -w '%{http_code}' -H "Authorization: Bearer $ci_token" -H 'Mergify-Version: 2026-12-14.37' 'https://api.mergify.com/v1/orgs/oveyis-mergify-org-c/logs?per_page=5')
+          org_size=$(jq -r '.size // "none"' /tmp/m07-exp201-org.json 2>/dev/null || echo nonjson)
+          org_code=$(jq -r '.error_code // "none"' /tmp/m07-exp201-org.json 2>/dev/null || echo nonjson)
+          echo "M07_EXP201 org_logs_status=$org_status size=$org_size error_code=$org_code"
